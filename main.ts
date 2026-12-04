@@ -5,6 +5,7 @@
 // Running it twice over the same file produces identical output.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 const SOURCE = "entry.png";
 const LIMIT = 1024 * 1024;
 const WANT_WIDTH = 1024;
@@ -18,7 +19,10 @@ function pngSize(buf: Buffer): [number, number] {
 }
 function main(): void {
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  const from = join(process.cwd(), SOURCE);
+  // Resolve the image next to this program file, not from the working
+  // directory: the grader runs with cwd "/" while the repo lives in /bot,
+  // so process.cwd() would look for /entry.png and fail.
+  const from = fileURLToPath(new URL(`./${SOURCE}`, import.meta.url));
   const to = join(outDir, SOURCE);
   if (!existsSync(from)) die(`source image missing: ${from}`);
   const stat = statSync(from);
